@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang=pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista TODO FullStacl</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="container">
+        <h1> Projeto ToDo</h1>
+        <div class="input-area">
+            <input type="text" id="taskInput" placeholder="Digite uma tarefa...">
+            <button onclick="addTask()">➕</button>
+        </div>
+        <ul id="taskList"></ul>
+    </div>
+
+    <script>
+        const input = document.getElementById('taskInput');
+        const list = document.getElementById('taskList');
+
+
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        let filter = localStorage.getItem('filter') || 'all';
+
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        function setFilter(newFilter) {
+            filter = newFilter;
+            localStorage.setItem('filter', filter);
+            renderTasks();
+            document.querySelectorAll('.filters button').forEach(btn => btn.classList.remove('active'));
+            if (filter === 'all') btnAll.classList.add('active');
+            if (filter === 'pending') btnPending.classList.add('active');
+            if (filter === 'done') btnDone.classList.add('active');
+
+        }
+
+        function renderTasks() {
+            list.innerHTML = '';
+            tasks.forEach((task, index) => {
+                const li = document.createElement('li');
+                if (task.done) li.classList.add('done');
+
+                const span = document.createElement('span');
+                span.textContent = task.text;
+                span.onclick = () => {
+                    tasks[index].done = !tasks[index].done;
+                    saveTasks();
+                    renderTasks();
+                };
+
+                const delBtn = document.createElement('button');
+                delBtn.innerHTML = '🗑️';
+                delBtn.className = 'delete';
+                delBtn.onclick = () => {
+                    tasks.splice(index, 1);
+                    saveTasks();
+                    renderTasks();
+                };
+
+                li.appendChild(span);
+                li.appendChild(delBtn);
+                list.appendChild(li);
+            });
+        }
+
+        function addTask() {
+            if (input.value.trim() === '') return;
+            tasks.push({ text: input.value, done: false });
+            input.value = '';
+            saveTasks();
+            renderTasks();
+        }
+
+        input.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') addTask();
+        });
+
+        renderTasks();
+    </script>
+</body>
+
+</html>
